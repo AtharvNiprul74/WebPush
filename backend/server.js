@@ -1,0 +1,73 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const webpush = require("web-push");
+
+dotenv.config();
+
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Configure Web Push
+webpush.setVapidDetails(
+    "mailto:admin@company.com",
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+);
+
+// Test endpoint
+app.get("/", (req, res) => {
+    res.send("Web Push Backend Running!");
+});
+
+// Expose public VAPID key
+app.get("/api/push/public-key", (req, res) => {
+    res.json({
+        publicKey: process.env.VAPID_PUBLIC_KEY
+    });
+});
+
+app.post("/api/push/subscribe", (req, res) => {
+    const subscription = req.body;
+
+    console.log("Received subscription:", subscription);
+
+    res.status(201).json({
+        message: "Subscription received successfully",
+    });
+});
+
+app.post("/api/push/send", async (req, res) => {
+    const { subscription } = req.body;
+
+    const payload = JSON.stringify({
+        title: "Hello from Backend!",
+        body: "Your first Web Push notification is working!",
+    });
+
+    try {
+        await webpush.sendNotification(subscription, payload);
+
+        res.json({
+            message: "Push notification sent successfully!",
+        });
+    } catch (error) {
+        console.error("Push error:", error);
+
+        res.status(500).json({
+            message: "Failed to send notification",
+        });
+    }
+});
+
+const PORT = process.env.PORT || 4000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
