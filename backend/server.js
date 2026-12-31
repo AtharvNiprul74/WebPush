@@ -20,7 +20,7 @@ webpush.setVapidDetails(
     process.env.VAPID_PUBLIC_KEY,
     process.env.VAPID_PRIVATE_KEY
 );
-
+let savedSubscription = null;
 // Test endpoint
 app.get("/", (req, res) => {
     res.send("Web Push Backend Running!");
@@ -34,12 +34,12 @@ app.get("/api/push/public-key", (req, res) => {
 });
 
 app.post("/api/push/subscribe", (req, res) => {
-    const subscription = req.body;
+    savedSubscription = req.body;
 
-    console.log("Received subscription:", subscription);
+    console.log("Mobile subscription saved!");
 
     res.status(201).json({
-        message: "Subscription received successfully",
+        message: "Subscription saved successfully",
     });
 });
 
