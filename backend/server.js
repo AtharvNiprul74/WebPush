@@ -44,18 +44,22 @@ app.post("/api/push/subscribe", (req, res) => {
 });
 
 app.post("/api/push/send", async (req, res) => {
-    const { subscription } = req.body;
+    if (!savedSubscription) {
+        return res.status(404).json({
+            message: "No device subscription found",
+        });
+    }
 
     const payload = JSON.stringify({
-        title: "Hello from Backend!",
-        body: "Your first Web Push notification is working!",
+        title: "Hello from Laptop 💻",
+        body: "Your Android phone just received a Web Push notification! 🚀",
     });
 
     try {
-        await webpush.sendNotification(subscription, payload);
+        await webpush.sendNotification(savedSubscription, payload);
 
         res.json({
-            message: "Push notification sent successfully!",
+            message: "Notification sent successfully!",
         });
     } catch (error) {
         console.error("Push error:", error);
